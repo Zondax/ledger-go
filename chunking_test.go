@@ -148,6 +148,11 @@ func (m *MockLedgerDevice) Exchange(command []byte) ([]byte, error) {
 	return []byte{0x90, 0x00}, nil
 }
 
+func (m *MockLedgerDevice) ExchangeNoCheck(command []byte) ([]byte, uint16, error) {
+	response, err := m.Exchange(command)
+	return response, 0x9000, err
+}
+
 func (m *MockLedgerDevice) Close() error {
 	return nil
 }
@@ -199,6 +204,10 @@ type MockErrorDevice struct {
 
 func (m *MockErrorDevice) Exchange(command []byte) ([]byte, error) {
 	return m.responseBytes, m.errorToReturn
+}
+
+func (m *MockErrorDevice) ExchangeNoCheck(command []byte) ([]byte, uint16, error) {
+	return m.responseBytes, 0, m.errorToReturn
 }
 
 func (m *MockErrorDevice) Close() error {
