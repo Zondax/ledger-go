@@ -37,8 +37,14 @@ gitclean:
 	git clean -xfd
 	git submodule foreach --recursive git clean -xfd
 
+# Installed with `go install` instead of the upstream install.sh. Releases from
+# v2.12.0 on list a `<tarball>.sbom.json` entry in checksums.txt, and
+# install.sh looks up the expected hash with a plain `grep <tarball-name>`,
+# which now matches two lines, so its checksum check always fails.
+GOLANGCI_LINT_VERSION ?= v2.15.0
+
 install_lint:
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(shell go env GOPATH)/bin latest
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
 
 check-modtidy:
 	go mod tidy
