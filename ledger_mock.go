@@ -62,6 +62,16 @@ func (ledger *LedgerDeviceMock) Exchange(command []byte) ([]byte, error) {
 	return nil, fmt.Errorf("unknown command: %s", hexCommand)
 }
 
+// ExchangeNoCheck returns the reply registered for the command. Registered
+// replies carry no status word, so a known command always reports 0x9000.
+func (ledger *LedgerDeviceMock) ExchangeNoCheck(command []byte) ([]byte, uint16, error) {
+	response, err := ledger.Exchange(command)
+	if err != nil {
+		return nil, 0, err
+	}
+	return response, 0x9000, nil
+}
+
 func (ledger *LedgerDeviceMock) SetCommandReplies(commands map[string]string) {
 	ledger.commands = commands
 }

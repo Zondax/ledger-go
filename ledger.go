@@ -25,6 +25,12 @@ type LedgerAdmin interface {
 
 // LedgerDevice defines the interface for interacting with a Ledger device.
 type LedgerDevice interface {
+	// Exchange sends an APDU and returns the response data. Any status word
+	// other than 0x9000 is returned as an error built with ErrorMessage.
 	Exchange(command []byte) ([]byte, error)
+	// ExchangeNoCheck sends an APDU and returns the response data together
+	// with the status word, without interpreting it. The error only reports
+	// transport failures.
+	ExchangeNoCheck(command []byte) ([]byte, uint16, error)
 	Close() error
 }

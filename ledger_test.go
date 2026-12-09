@@ -121,6 +121,33 @@ func Test_BasicExchange(t *testing.T) {
 	}
 }
 
+func Test_ExchangeNoCheck(t *testing.T) {
+	mux.Lock()
+	defer mux.Unlock()
+
+	ledger := NewLedgerDeviceMock()
+
+	ledger.SetCommandReplies(map[string]string{
+		"e001000000": "311000040853706563756c6f73000b53706563756c6f734d4355",
+	})
+
+	response, sw, err := ledger.ExchangeNoCheck([]byte{0xE0, 0x01, 0, 0, 0})
+	require.NoError(t, err)
+	require.Equal(t, uint16(0x9000), sw)
+
+	expected, err := ledger.Exchange([]byte{0xE0, 0x01, 0, 0, 0})
+	require.NoError(t, err)
+	require.Equal(t, expected, response)
+
+	// A command with no registered reply is a transport error, not a status word
+	response, sw, err = ledger.ExchangeNoCheck([]byte{0xE0, 0x02, 0, 0, 0})
+	require.Error(t, err)
+	require.Nil(t, response)
+	require.Equal(t, uint16(0), sw)
+
+	require.NoError(t, ledger.Close())
+}
+
 func TestConnect(t *testing.T) {
 	ledgerAdmin := NewLedgerAdmin()
 
